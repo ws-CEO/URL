@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URL延長サービス（無駄に長くするツール）</title>
+  <style>
+    body {
+      font-family: 'Helvetica Neue', Arial, sans-serif;
+      background-color: #f4f7f6;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      max-width: 600px;
+      width: 100%;
+    }
+    h1 {
+      font-size: 24px;
+      margin-top: 0;
+      color: #2c3e50;
+      text-align: center;
+    }
+    p.desc {
+      font-size: 14px;
+      color: #666;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    input[type="url"], select {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 20px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background-color: #2980b9;
+    }
+    .result-area {
+      margin-top: 25px;
+      display: none;
+    }
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 12px;
+      word-break: break-all;
+      box-sizing: border-box;
+      margin-bottom: 10px;
+    }
+    .copy-btn {
+      background-color: #2ecc71;
+    }
+    .copy-btn:hover {
+      background-color: #27ae60;
+    }
+    .redirect-msg {
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      color: #e67e22;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container" id="main-app">
+  <h1>🔗 URL延長サービス</h1>
+  <p class="desc">短縮URLの逆！元のURLを無駄に長くして、怪しさ満点のURLを生成します。</p>
+
+  <label for="target-url">元のURLを入力してください</label>
+  <input type="url" id="target-url" placeholder="https://example.com" required>
+
+  <label for="length-select">延長レベル（長さ）</label>
+  <select id="length-select">
+    <option value="100">ちょい長め（+100文字）</option>
+    <option value="500" selected>かなり長い（+500文字）</option>
+    <option value="2000">超ロング（+2,000文字）</option>
+  </select>
+
+  <button onclick="lengthenUrl()">URLを延長する！</button>
+
+  <div class="result-area" id="result-area">
+    <label>生成された延長URL：</label>
+    <textarea id="output-url" readonly></textarea>
+    <button class="copy-btn" onclick="copyUrl()">URLをコピーする</button>
+  </div>
+</div>
+
+<script>
+  window.onload = function() {
+    const params = new URLSearchParams(window.location.search);
+    const encodedTarget = params.get('to');
+
+    if (encodedTarget) {
+      try {
+        const originalUrl = decodeURIComponent(escape(atob(encodedTarget)));
+        if (originalUrl.startsWith('http://') || originalUrl.startsWith('https://')) {
+          document.getElementById('main-app').innerHTML = 
+            '<p class="redirect-msg">長いURLを解読中...<br>元のサイトへ移動します🚀</p>';
+          setTimeout(() => {
+            window.location.href = originalUrl;
+          }, 1000);
+        }
+      } catch (e) {
+        alert('無効な延長URLです。');
+      }
+    }
+  };
+
+  function lengthenUrl() {
+    const input = document.getElementById('target-url').value.trim();
+    const length = parseInt(document.getElementById('length-select').value, 10);
+
+    if (!input || (!input.startsWith('http://') && !input.startsWith('https://'))) {
+      alert('「http://」または「https://」から始まる正しいURLを入力してください。');
+      return;
+    }
+
+    const encodedUrl = btoa(unescape(encodeURIComponent(input)));
+
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-';
+    let padding = '';
+    for (let i = 0; i < length; i++) {
+      padding += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+
+    const baseUrl = window.location.origin + window.location.pathname;
+    const longUrl = `${baseUrl}?super_long_url_extension_service=${padding}&to=${encodedUrl}&end=${padding.slice(0, 50)}`;
+
+    document.getElementById('output-url').value = longUrl;
+    document.getElementById('result-area').style.display = 'block';
+  }
+
+  function copyUrl() {
+    const output = document.getElementById('output-url');
+    output.select();
+    navigator.clipboard ? navigator.clipboard.writeText(output.value) : document.execCommand('copy');
+    alert('延長URLをコピーしました！');
+  }
+</script>
+
+</body>
+</html>
